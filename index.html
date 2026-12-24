@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>お世話Lang (OsewaLang) - 礼儀正しすぎるプログラミング言語</title>
+<style>
+  :root {
+    --bg-color: #f4f1ea;          /* 和紙のような温かみのあるクリーム色 */
+    --card-bg: #ffffff;           /* パネル背景 */
+    --main-color: #1b4332;        /* 誠実さを表す深い常盤色（ダークグリーン） */
+    --main-hover: #081c15;        /* ボタンホバー色 */
+    --accent-color: #c59b27;      /* 格式高い金色 */
+    --text-color: #2b2d42;        /* 墨色に近いダークグレー */
+    --terminal-bg: #141b18;       /* 実行結果画面の背景 */
+    --terminal-text: #74c69d;     /* 実行結果の文字色 */
+    --font-ui: "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+    --font-code: "BIZ UDGothic", "Meiryo", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-ui);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ヘッダー */
+  header {
+    background: linear-gradient(135deg, var(--main-color), #2d6a4f);
+    color: #fff;
+    padding: 18px 32px;
+    border-bottom: 4px solid var(--accent-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-badge {
+    background: var(--accent-color);
+    color: #141b18;
+    font-weight: bold;
+    font-size: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: 0.08em;
+  }
+  header .version {
+    font-size: 13px;
+    background: rgba(255,255,255,0.15);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-family: sans-serif;
+    vertical-align: middle;
+  }
+  header .subtitle {
+    font-size: 13px;
+    opacity: 0.9;
+    font-family: sans-serif;
+    margin-top: 4px;
+  }
+
+  /* メインレイアウト */
+  .container {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    align-items: flex-start;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  .editor-area {
+    flex: 1;
+    min-width: 0;
+    background: var(--card-bg);
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--main-color);
+  }
+
+  .manual-area {
+    width: 440px;
+    background: var(--card-bg);
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    border-top: 4px solid var(--accent-color);
+    max-height: 84vh;
+    overflow-y: auto;
+  }
+
+  /* ツールバー */
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: sans-serif;
+    font-size: 13px;
+  }
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  select, input[type="file"] {
+    font-size: 13px;
+    padding: 5px 8px;
+    border: 1px solid #cbd5e0;
+    border-radius: 4px;
+    background: #f8fafc;
+  }
+
+  /* エディタ */
+  textarea {
+    width: 100%;
+    height: 320px;
+    font-size: 16px;
+    padding: 16px;
+    font-family: var(--font-code);
+    line-height: 1.65;
+    border: 2px solid #cbd5e0;
+    border-radius: 6px;
+    background: #fdfcf9;
+    color: #1a202c;
+    resize: vertical;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: var(--main-color);
+    background: #fff;
+  }
+
+  /* アクションボタン */
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 14px 0;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  button.run-btn {
+    font-family: var(--font-ui);
+    font-size: 17px;
+    padding: 11px 30px;
+    cursor: pointer;
+    background: var(--main-color);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    box-shadow: 0 3px 6px rgba(27,67,50,0.25);
+    transition: all 0.2s;
+  }
+  button.run-btn:hover {
+    background: var(--main-hover);
+    transform: translateY(-1px);
+  }
+  button.sub-btn {
+    font-family: sans-serif;
+    font-size: 13px;
+    padding: 8px 14px;
+    cursor: pointer;
+    background: #edf2f7;
+    color: #2d3748;
+    border: 1px solid #cbd5e0;
+    border-radius: 5px;
+    transition: background 0.2s;
+  }
+  button.sub-btn:hover {
+    background: #e2e8f0;
+  }
+
+  /* 出力エリア */
+  h3 {
+    margin: 14px 0 8px;
+    color: var(--main-color);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #output {
+    background: var(--terminal-bg);
+    color: var(--terminal-text);
+    padding: 16px;
+    min-height: 140px;
+    white-space: pre-wrap;
+    font-family: var(--font-code);
+    font-size: 15px;
+    line-height: 1.6;
+    border-radius: 6px;
+    border-left: 5px solid var(--accent-color);
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+  }
+
+  /* マニュアルスタイル */
+  .manual-area h3 {
+    margin-top: 0;
+    border-bottom: 2px solid var(--main-color);
+    padding-bottom: 8px;
+  }
+  .manual-note {
+    font-size: 12px;
+    color: #4a5568;
+    font-family: sans-serif;
+    background: #fffbeb;
+    border: 1px solid #f6e05e;
+    padding: 8px 10px;
+    border-radius: 5px;
+    line-height: 1.5;
+  }
+  .manual-area h4 {
+    margin: 18px 0 8px;
+    color: var(--main-color);
+    font-size: 15px;
+    background: var(--bg-color);
+    padding: 6px 10px;
+    border-left: 4px solid var(--accent-color);
+  }
+  .rule-item {
+    margin-bottom: 12px;
+    font-size: 13px;
+    border-bottom: 1px dashed #e2e8f0;
+    padding-bottom: 10px;
+  }
+  .rule-code {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 7px 10px;
+    border-radius: 4px;
+    font-family: var(--font-code);
+    margin: 6px 0;
+    white-space: pre-wrap;
+    color: #1a202c;
+    font-size: 12.5px;
+  }
+  .insert-btn {
+    font-family: sans-serif;
+    font-size: 11px;
+    padding: 3px 10px;
+    cursor: pointer;
+    background: var(--main-color);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    float: right;
+  }
+  .insert-btn:hover {
+    background: var(--main-hover);
+  }
+
+  @media (max-width: 920px) {
+    .container { flex-direction: column; }
+    .manual-area { width: 100%; max-height: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-badge">拝</div>
+    <div>
+      <h1>お世話Lang <span class="version">OsewaLang v1.0</span></h1>
+      <div class="subtitle">挨拶と敬意を欠かさない、日本発・ビジネス書簡風プログラミング言語</div>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 左側：エディタと実行結果 -->
+  <div class="editor-area">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label for="sampleSelect"><strong>サンプル読込：</strong></label>
+        <select id="sampleSelect" onchange="loadSample()">
+          <option value="hello">1. 基本のあいさつ（入力＆表示）</option>
+          <option value="omikuji">2. おみくじ（乱数＆条件分岐）</option>
+          <option value="loop">3. カウントダウン（繰り返し）</option>
+          <option value="func">4. 採点システム（関数＆引数）</option>
+        </select>
+      </div>
+      <div class="toolbar-group">
+        <label for="fileInput">ファイル読込：</label>
+        <input type="file" id="fileInput" accept=".txt,.osewa">
+      </div>
+    </div>
+
+    <textarea id="code"></textarea>
+
+    <div class="action-bar">
+      <button class="run-btn" onclick="runCode()">▶ 指示を実行する</button>
+      <div class="toolbar-group">
+        <button class="sub-btn" onclick="downloadCode()">💾 .osewa 形式で保存</button>
+      </div>
+    </div>
+
+    <h3>実行結果（ご報告）</h3>
+    <div id="output">ここに実行結果が表示されます。</div>
+  </div>
+
+  <!-- 右側：公式マニュアル -->
+  <div class="manual-area">
+    <h3>📜 お世話Lang 公式文法書</h3>
+    <div class="manual-note">
+      <strong>【重要なお約束】</strong><br>
+      ・単語の区切りには<strong>半角スペース</strong>を入れてください。<br>
+      ・数字はすべて<strong>半角数字</strong>をご使用ください。<br>
+      ・文末の「。」はあってもなくても動作します。
+    </div>
+
+    <h4>1. 基本作法（礼儀・備考）</h4>
+    <div class="rule-item">
+      <strong>開始と終了（必須）</strong>
+      <div class="rule-code">お世話になっております。
+（ここに処理を書く）
+よろしくお願いいたします。</div>
+    </div>
+    <div class="rule-item">
+      <strong>コメント（備考欄）</strong> <button class="insert-btn" onclick="insertCode('※ 備考：')">挿入</button>
+      <div class="rule-code">※ この行は実行されません</div>
+    </div>
+
+    <h4>2. 変数と計算</h4>
+    <div class="rule-item">
+      <strong>代入（変数に入れる）</strong> <button class="insert-btn" onclick="insertCode('点数 は 80 です。')">挿入</button>
+      <div class="rule-code">点数 は 80 です。</div>
+    </div>
+    <div class="rule-item">
+      <strong>四則演算（足す・引く・掛ける）</strong> <button class="insert-btn" onclick="insertCode('点数 に 10 を足してください。\n点数 から 5 を引いてください。\n点数 に 2 を掛けてください。')">挿入</button>
+      <div class="rule-code">点数 に 10 を足してください。
+点数 から 5 を引いてください。
+点数 に 2 を掛けてください。</div>
+    </div>
+    <div class="rule-item">
+      <strong>乱数（ランダムな整数）</strong> <button class="insert-btn" onclick="insertCode('運勢 に 1 から 6 までの乱数を代入してください。')">挿入</button>
+      <div class="rule-code">運勢 に 1 から 6 までの乱数を代入してください。</div>
+    </div>
+
+    <h4>3. 入出力（ご報告・お伺い）</h4>
+    <div class="rule-item">
+      <strong>画面に表示する</strong> <button class="insert-btn" onclick="insertCode('「こんにちは」 と表示してください。')">挿入</button>
+      <div class="rule-code">「こんにちは」 と表示してください。
+点数 を表示してください。</div>
+    </div>
+    <div class="rule-item">
+      <strong>ユーザーに質問して入力させる</strong> <button class="insert-btn" onclick="insertCode('「数字を入力してください」 と聞いて 入力値 に代入してください。')">挿入</button>
+      <div class="rule-code">「質問文」 と聞いて 変数名 に代入してください。
+変数名 を伺ってください。</div>
+    </div>
+
+    <h4>4. 条件分岐・繰り返し</h4>
+    <div class="rule-item">
+      <strong>条件分岐（もし〜でしたら）</strong> <button class="insert-btn" onclick="insertCode('もし 点数 が 60 以上 でしたら、\n  「合格です」 と表示してください。\nそうでなければ、\n  「不合格です」 と表示してください。\nここまでです。')">挿入</button>
+      <div class="rule-code">もし A が B 以上 でしたら、
+  （条件に合うときの処理）
+そうでなければ、
+  （条件に合わないときの処理）
+ここまでです。</div>
+      <span style="font-size:11px; color:#555; font-family:sans-serif;">比較：<code>と等しい</code> / <code>と異なる</code> / <code>以上</code> / <code>以下</code> / <code>より大きい</code> / <code>より小さい</code></span>
+    </div>
+    <div class="rule-item">
+      <strong>繰り返し（ループ）</strong> <button class="insert-btn" onclick="insertCode('3 回繰り返してください。\n  「繰り返します」 と表示してください。\nここまでです。')">挿入</button>
+      <div class="rule-code">3 回繰り返してください。
+  （繰り返す処理）
+ここまでです。</div>
+    </div>
+
+    <h4>5. 関数（手順の登録とご依頼）</h4>
+    <div class="rule-item">
+      <strong>引数なしの関数</strong> <button class="insert-btn" onclick="insertCode('挨拶 の手順は以下の通りです。\n  「お疲れ様です」 と表示してください。\nここまでです。\n\n挨拶 をお願いしてください。')">挿入</button>
+      <div class="rule-code">挨拶 の手順は以下の通りです。
+  （処理）
+ここまでです。
+
+挨拶 をお願いしてください。</div>
+    </div>
+    <div class="rule-item">
+      <strong>引数ありの関数</strong> <button class="insert-btn" onclick="insertCode('計算 に （数値） を受け取る手順は以下の通りです。\n  数値 に 2 を掛けてください。\n  数値 を表示してください。\nここまでです。\n\n計算 に （50） を渡してください。')">挿入</button>
+      <div class="rule-code">計算 に （引数） を受け取る手順は以下の通りです。
+  （処理）
+ここまでです。
+
+計算 に （100） を渡してください。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// サンプルコード集
+const SAMPLES = {
+  hello: `お世話になっております。
+
+「お名前を教えていただけますでしょうか」 と聞いて お名前 に代入してください。
+「ご入力ありがとうございます。」 と表示してください。
+お名前 を表示してください。
+
+よろしくお願いいたします。`,
+
+  omikuji: `お世話になっております。
+
+「本日のおみくじを引きます。」 と表示してください。
+運勢 に 1 から 3 までの乱数を代入してください。
+
+もし 運勢 が 1 と等しい でしたら、
+  「【大吉】素晴らしい一日になります！」 と表示してください。
+ここまでです。
+
+もし 運勢 が 2 と等しい でしたら、
+  「【中吉】穏やかで良い一日です。」 と表示してください。
+ここまでです。
+
+もし 運勢 が 3 と等しい でしたら、
+  「【小吉】地道な努力が実を結びます。」 と表示してください。
+ここまでです。
+
+よろしくお願いいたします。`,
+
+  loop: `お世話になっております。
+
+残り時間 は 5 です。
+5 回繰り返してください。
+  残り時間 を表示してください。
+  残り時間 から 1 を引いてください。
+ここまでです。
+「時間になりました！」 と表示してください。
+
+よろしくお願いいたします。`,
+
+  func: `お世話になっております。
+
+採点 に （点数） を受け取る手順は以下の通りです。
+  もし 点数 が 60 以上 でしたら、
+    「合格です。おめでとうございます！」 と表示してください。
+  そうでなければ、
+    「不合格です。次回また頑張りましょう。」 と表示してください。
+  ここまでです。
+ここまでです。
+
+「テストの点数を入力してください」 と聞いて 結果 に代入してください。
+採点 に （結果） を渡してください。
+
+よろしくお願いいたします。`
+};
+
+// 初期表示にサンプル1をセット
+window.onload = function() {
+  document.getElementById('code').value = SAMPLES.hello;
+};
+
+function loadSample() {
+  const key = document.getElementById('sampleSelect').value;
+  document.getElementById('code').value = SAMPLES[key];
+}
+
+function insertCode(snippet) {
+  const textarea = document.getElementById('code');
+  const pos = textarea.selectionStart;
+  const text = textarea.value;
+  textarea.value = text.slice(0, pos) + snippet + "\n" + text.slice(pos);
+  textarea.focus();
+}
+
+// ファイル保存（.osewaダウンロード）
+function downloadCode() {
+  const text = document.getElementById('code').value;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'program.osewa';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ファイル読み込み
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    document.getElementById('code').value = e.target.result;
+  };
+  reader.readAsText(file, 'UTF-8');
+});
+
+// インタプリタ本体
+function runCode() {
+  const rawLines = document.getElementById('code').value.split("\n");
+  const out = document.getElementById('output');
+  out.textContent = "";
+
+  const activeLines = rawLines
+    .map(l => l.trim())
+    .filter(l => l !== "" && !l.startsWith("※"));
+
+  if (activeLines.length === 0) {
+    out.textContent = "【礼儀エラー】恐れ入りますが、指示内容が記載されておりません。";
+    return;
+  }
+  if (activeLines[0] !== "お世話になっております。") {
+    out.textContent = "【礼儀エラー】大変恐縮ですが、プログラムの最初は「お世話になっております。」から始めていただけますでしょうか。";
+    return;
+  }
+  if (activeLines[activeLines.length - 1] !== "よろしくお願いいたします。") {
+    out.textContent = "【礼儀エラー】申し訳ございませんが、プログラムの最後は「よろしくお願いいたします。」で締めくくっていただけますでしょうか。";
+    return;
+  }
+
+  const lines = activeLines.slice(1, -1);
+  const vars = {};
+  const funcs = {};
+
+  function getVal(token) {
+    token = token.trim();
+    if (token.startsWith("「") && token.endsWith("」")) return token.slice(1, -1);
+    if (!isNaN(token) && token !== "") return Number(token);
+    return vars[token] !== undefined ? vars[token] : token;
+  }
+
+  function parseInput(raw) {
+    if (raw === null) return "";
+    const trimmed = raw.trim();
+    if (!isNaN(trimmed) && trimmed !== "") return Number(trimmed);
+    return trimmed;
+  }
+
+  function checkCondition(leftToken, op, rightToken) {
+    const l = getVal(leftToken);
+    const r = getVal(rightToken);
+    switch (op) {
+      case "と等しい": return l == r;
+      case "と異なる": return l != r;
+      case "以上": return l >= r;
+      case "以下": return l <= r;
+      case "より大きい": return l > r;
+      case "より小さい": return l < r;
+      default: return false;
+    }
+  }
+
+  function isBlockStart(line) {
+    return line.match(/^(.+?)\s*回繰り返してください$/) ||
+           line.match(/^もし\s*(.+?)\s*でしたら[、,]?$/) ||
+           line.match(/^(.+?)\s*の手順は以下の通りです$/) ||
+           line.match(/^(.+?)\s*に\s*（(.+?)）\s*を受け取る手順は以下の通りです$/);
+  }
+
+  function findIfStructure(start, end) {
+    let depth = 1;
+    let elseIndex = -1;
+    let j = start + 1;
+    while (j <= end && depth > 0) {
+      let inner = lines[j].replace(/。$/, "");
+      if (isBlockStart(inner)) {
+        depth++;
+      } else if (inner.match(/^そうでなければ[、,]?$/) && depth === 1) {
+        elseIndex = j;
+      } else if (inner === "ここまでです") {
+        depth--;
+      }
+      if (depth === 0) return { endIndex: j, elseIndex: elseIndex };
+      j++;
+    }
+    return { endIndex: -1, elseIndex: -1 };
+  }
+
+  function findBlockEnd(start, end) {
+    let depth = 1;
+    let j = start + 1;
+    while (j <= end && depth > 0) {
+      let inner = lines[j].replace(/。$/, "");
+      if (isBlockStart(inner)) {
+        depth++;
+      } else if (inner === "ここまでです") {
+        depth--;
+      }
+      if (depth === 0) return j;
+      j++;
+    }
+    return -1;
+  }
+
+  function execBlock(start, end) {
+    let i = start;
+    while (i <= end) {
+      let line = lines[i].replace(/。$/, "");
+      let m;
+
+      if (m = line.match(/^(.+?)\s*の手順は以下の通りです$/)) {
+        const funcName = m[1].trim();
+        const blockEnd = findBlockEnd(i, end);
+        if (blockEnd === -1) {
+          out.textContent += "恐れ入りますが、「ここまでです」が見つかりませんでした。\n";
+          return;
+        }
+        funcs[funcName] = { params: [], start: i + 1, end: blockEnd - 1 };
+        i = blockEnd + 1;
+        continue;
+      }
+
+      if (m = line.match(/^(.+?)\s*に\s*（(.+?)）\s*を受け取る手順は以下の通りです$/)) {
+        const funcName = m[1].trim();
+        const params = m[2].split(/[,、]/).map(p => p.trim());
+        const blockEnd = findBlockEnd(i, end);
+        if (blockEnd === -1) {
+          out.textContent += "恐れ入りますが、「ここまでです」が見つかりませんでした。\n";
+          return;
+        }
+        funcs[funcName] = { params: params, start: i + 1, end: blockEnd - 1 };
+        i = blockEnd + 1;
+        continue;
+      }
+
+      if (m = line.match(/^(.+?)\s*回繰り返してください$/)) {
+        const count = Number(getVal(m[1]));
+        const blockEnd = findBlockEnd(i, end);
+        if (blockEnd === -1) {
+          out.textContent += "恐れ入りますが、「ここまでです」が見つかりませんでした。\n";
+          return;
+        }
+        for (let k = 0; k < count; k++) {
+          execBlock(i + 1, blockEnd - 1);
+        }
+        i = blockEnd + 1;
+        continue;
+      }
+
+      if (m = line.match(/^もし\s*(.+?)\s*が\s*(.+?)\s*(と等しい|と異なる|以上|以下|より大きい|より小さい)\s*でしたら[、,]?$/)) {
+        const info = findIfStructure(i, end);
+        if (info.endIndex === -1) {
+          out.textContent += "恐れ入りますが、「ここまでです」が見つかりませんでした。\n";
+          return;
+        }
+        const isTrue = checkCondition(m[1], m[3], m[2]);
+        if (isTrue) {
+          const trueEnd = info.elseIndex !== -1 ? info.elseIndex - 1 : info.endIndex - 1;
+          execBlock(i + 1, trueEnd);
+        } else if (info.elseIndex !== -1) {
+          execBlock(info.elseIndex + 1, info.endIndex - 1);
+        }
+        i = info.endIndex + 1;
+        continue;
+      }
+
+      execSingleLine(line);
+      i++;
+    }
+  }
+
+  function execSingleLine(line) {
+    let m;
+
+    if (m = line.match(/^(.+?)\s*と聞いて\s*(.+?)\s*に代入してください$/)) {
+      const promptMsg = getVal(m[1]);
+      const varName = m[2].trim();
+      const ans = window.prompt(promptMsg);
+      vars[varName] = parseInput(ans);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*を伺ってください$/)) {
+      const varName = m[1].trim();
+      const ans = window.prompt(`恐れ入りますが、「${varName}」を入力していただけますでしょうか。`);
+      vars[varName] = parseInput(ans);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*に\s*（(.+?)）\s*を渡してください$/)) {
+      const funcName = m[1].trim();
+      const args = m[2].split(/[,、]/).map(a => getVal(a.trim()));
+      const fn = funcs[funcName];
+      if (!fn) {
+        out.textContent += `申し訳ありません、「${funcName}」という手順は登録されておりません。\n`;
+        return;
+      }
+      fn.params.forEach((paramName, idx) => {
+        vars[paramName] = args[idx];
+      });
+      execBlock(fn.start, fn.end);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*をお願いしてください$/)) {
+      const funcName = m[1].trim();
+      const fn = funcs[funcName];
+      if (!fn) {
+        out.textContent += `申し訳ありません、「${funcName}」という手順は登録されておりません。\n`;
+        return;
+      }
+      execBlock(fn.start, fn.end);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*に\s*(.+?)\s*から\s*(.+?)\s*までの乱数を代入してください$/)) {
+      const min = Math.ceil(Number(getVal(m[2])));
+      const max = Math.floor(Number(getVal(m[3])));
+      vars[m[1].trim()] = Math.floor(Math.random() * (max - min + 1)) + min;
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*は\s*(.+?)\s*です$/)) {
+      vars[m[1].trim()] = getVal(m[2]);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*に\s*(.+?)\s*を足してください$/)) {
+      vars[m[1].trim()] += getVal(m[2]);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*から\s*(.+?)\s*を引いてください$/)) {
+      vars[m[1].trim()] -= getVal(m[2]);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*に\s*(.+?)\s*を掛けてください$/)) {
+      vars[m[1].trim()] *= getVal(m[2]);
+      return;
+    }
+
+    if (m = line.match(/^(.+?)\s*[をと]表示してください$/)) {
+      out.textContent += getVal(m[1]) + "\n";
+      return;
+    }
+
+    if (m = line.match(/^もし\s*(.+?)\s*が\s*(.+?)\s*(と等しい|と異なる|以上|以下|より大きい|より小さい)\s*でしたら[、,\s]+(.+)$/)) {
+      if (checkCondition(m[1], m[3], m[2])) {
+        execSingleLine(m[4]);
+      }
+      return;
+    }
+
+    out.textContent += "申し訳ありません、理解できませんでした: " + line + "\n";
+  }
+
+  execBlock(0, lines.length - 1);
+}
+</script>
+</body>
+</html>
